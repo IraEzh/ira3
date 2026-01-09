@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Course Management System</title>
+  <title>מערכת ניהול קורסים</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600&display=swap" rel="stylesheet">
   <style>
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Assistant', sans-serif;
     }
   </style>
 </head>
@@ -17,79 +17,37 @@
 <div id="app" class="min-h-screen flex flex-col"></div>
 
 <script type="module">
-  // Mock Data
-  const mockUsers = [
-    { id: 'u1', email: 'instructor@example.com', password: 'pass123', name: 'Dr. Smith', role: 'INSTRUCTOR' },
-    { id: 'u2', email: 'student@example.com', password: 'pass123', name: 'Alex Johnson', role: 'STUDENT' }
-  ];
-
+  // נתוני דמה
   const mockCourses = [
-    { id: 'c1', title: 'Web Development Basics', description: 'Learn HTML, CSS, JS basics.', courseCode: 'WD101', instructorId: 'u1' },
-    { id: 'c2', title: 'Advanced React Patterns', description: 'Deep dive into advanced concepts.', courseCode: 'REACT202', instructorId: 'u1' }
+    { id: 'c1', title: 'מבוא לפיתוח אתרים', description: 'יסודות HTML, CSS ו-JavaScript.', courseCode: 'WD101' },
+    { id: 'c2', title: 'ריאקט מתקדם', description: 'צלילה עמוקה לתבניות עיצוב продвинут.', courseCode: 'REACT202' },
+    { id: 'c3', title: 'אלגוריתמים ומבני נתונים', description: 'לימוד יעילות תכניות מחשב.', courseCode: 'ALGO301' }
   ];
 
   const mockAssignments = [
-    { id: 'a1', title: 'Build a Landing Page', courseId: 'c1', dueDate: '2025-04-10T10:00:00Z', points: 100 }
+    { id: 'a1', title: 'בניית עמוד נחיתה', courseId: 'c1', dueDate: '2025-04-10T10:00:00Z', points: 100 },
+    { id: 'a2', title: 'פרויקט בריאקט', courseId: 'c2', dueDate: '2025-05-15T18:00:00Z', points: 150 }
   ];
 
-  const mockEnrollments = [
-    { userId: 'u2', courseId: 'c1' },
-    { userId: 'u2', courseId: 'c2' }
-  ];
+  // מצב
+  let currentView = 'home'; // home | course-detail | create-course
+  let selectedCourseId = null;
 
-  // State Management
-  let currentUser = null;
-  let currentView = 'login'; // login | dashboard | course-detail | create-course
-
-  // DOM Elements
+  // פונקציות עזר
   const $ = document.querySelector.bind(document);
-  const $$ = document.querySelectorAll.bind(document);
 
-  // Render Functions
-  function renderLogin() {
-    $('#app').innerHTML = `
-      <div class="flex flex-col items-center justify-center min-h-screen p-4 space-y-6">
-        <h1 class="text-3xl font-bold">Login</h1>
-        <div class="w-full max-w-md bg-white dark:bg-gray-800 shadow-lg rounded-lg p-6 space-y-4">
-          <input type="email" id="email" placeholder="Email" class="w-full px-4 py-2 border rounded-md dark:bg-gray-700 dark:border-gray-600" />
-          <input type="password" id="password" placeholder="Password" class="w-full px-4 py-2 border rounded-md dark:bg-gray-700 dark:border-gray-600" />
-          <button onclick="handleLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md">Sign In</button>
-        </div>
-      </div>
-    `;
-  }
-
-  function handleLogin() {
-    const email = $('#email').value.trim();
-    const pass = $('#password').value.trim();
-
-    const user = mockUsers.find(u => u.email === email && u.password === pass);
-    if (user) {
-      currentUser = user;
-      currentView = 'dashboard';
-      renderDashboard();
-    } else {
-      alert('Invalid credentials');
-    }
-  }
-
-  function renderDashboard() {
-    const isInstr = currentUser.role === 'INSTRUCTOR';
-
-    const myCourses = isInstr
-      ? mockCourses.filter(c => c.instructorId === currentUser.id)
-      : mockCourses.filter(c => mockEnrollments.some(e => e.userId === currentUser.id && e.courseId === c.id));
-
+  // פונקציות רינדור
+  function renderHome() {
     $('#app').innerHTML = `
       <header class="bg-white dark:bg-gray-800 shadow px-4 py-3 flex justify-between items-center">
-        <h1 class="text-xl font-semibold">${isInstr ? 'Instructor Dashboard' : 'Student Dashboard'}</h1>
-        <button onclick="logout()" class="text-sm underline">Logout</button>
+        <h1 class="text-xl font-semibold">🎓 פלטפורמת הלמידה שלי</h1>
+        <button onclick="toggleDarkMode()" class="text-sm underline">🌓 ערכת נושא</button>
       </header>
       <main class="p-4">
         <section class="mb-6">
-          <h2 class="text-lg font-medium mb-2">My Courses</h2>
+          <h2 class="text-lg font-medium mb-2">📚 הקורסים שלי</h2>
           <ul class="space-y-2">
-            ${myCourses.map(course => `
+            ${mockCourses.map(course => `
               <li class="p-3 border rounded hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer" onclick="viewCourse('${course.id}')">
                 <strong>${course.title}</strong><br/>
                 <small>${course.description}</small>
@@ -97,7 +55,7 @@
             `).join('')}
           </ul>
         </section>
-        ${isInstr ? `<button onclick="goToCreateCourse()" class="mt-4 px-4 py-2 bg-green-600 text-white rounded">+ New Course</button>` : ''}
+        <button onclick="goToCreateCourse()" class="mt-4 px-4 py-2 bg-green-600 text-white rounded">➕ הוסף קורס</button>
       </main>
     `;
   }
@@ -107,24 +65,29 @@
     if (!course) return;
 
     currentView = 'course-detail';
+    const assignments = mockAssignments.filter(a => a.courseId === courseId);
+    
     $('#app').innerHTML = `
       <header class="bg-white dark:bg-gray-800 shadow px-4 py-3 flex justify-between items-center">
         <h1 class="text-xl font-semibold">${course.title}</h1>
-        <button onclick="backToDashboard()">← Back</button>
+        <button onclick="goHome()">← חזרה</button>
       </header>
       <main class="p-4">
         <p>${course.description}</p>
         <hr class="my-4" />
 
-        <h2 class="font-medium mb-2">Assignments</h2>
+        <h2 class="font-medium mb-2">מטלות</h2>
         <ul class="space-y-2">
-          ${mockAssignments.filter(a => a.courseId === courseId).map(ass => `
-            <li class="p-3 border rounded hover:bg-gray-100 dark:hover:bg-gray-700">
-              <strong>${ass.title}</strong><br/>
-              Due: ${new Date(ass.dueDate).toLocaleDateString()}<br/>
-              Points: ${ass.points}
-            </li>
-          `).join('')}
+          ${assignments.length > 0 
+            ? assignments.map(ass => `
+              <li class="p-3 border rounded hover:bg-gray-100 dark:hover:bg-gray-700">
+                <strong>${ass.title}</strong><br/>
+                תאריך הגשה: ${new Date(ass.dueDate).toLocaleDateString('he-IL')}<br/>
+                נקודות: ${ass.points}
+              </li>
+            `).join('')
+            : '<li class="p-3 text-gray-500">אין מטלות זמינות</li>'
+          }
         </ul>
       </main>
     `;
@@ -134,24 +97,24 @@
     currentView = 'create-course';
     $('#app').innerHTML = `
       <header class="bg-white dark:bg-gray-800 shadow px-4 py-3 flex justify-between items-center">
-        <h1 class="text-xl font-semibold">New Course</h1>
-        <button onclick="backToDashboard()">← Cancel</button>
+        <h1 class="text-xl font-semibold">קורס חדש</h1>
+        <button onclick="goHome()">← ביטול</button>
       </header>
       <main class="p-4">
         <form id="create-course-form" class="space-y-4">
           <div>
-            <label>Title</label>
+            <label>שם הקורס</label>
             <input type="text" name="title" required class="w-full px-3 py-2 border rounded dark:bg-gray-700 dark:border-gray-600" />
           </div>
           <div>
-            <label>Description</label>
+            <label>תיאור</label>
             <textarea name="description" rows="3" class="w-full px-3 py-2 border rounded dark:bg-gray-700 dark:border-gray-600"></textarea>
           </div>
           <div>
-            <label>Course Code</label>
+            <label>קוד קורס</label>
             <input type="text" name="code" required class="w-full px-3 py-2 border rounded dark:bg-gray-700 dark:border-gray-600" />
           </div>
-          <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Save Course</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">שמור קורס</button>
         </form>
       </main>
     `;
@@ -163,36 +126,32 @@
         id: 'c' + (mockCourses.length + 1),
         title: formData.get('title'),
         description: formData.get('description'),
-        courseCode: formData.get('code'),
-        instructorId: currentUser.id
+        courseCode: formData.get('code')
       };
       mockCourses.push(newCourse);
-      backToDashboard();
+      goHome();
     });
   }
 
-  function backToDashboard() {
-    currentView = 'dashboard';
-    renderDashboard();
+  function goHome() {
+    currentView = 'home';
+    renderHome();
   }
 
-  function logout() {
-    currentUser = null;
-    currentView = 'login';
-    renderLogin();
+  function toggleDarkMode() {
+    document.documentElement.classList.toggle('dark');
   }
 
-  // Initial Load
+  // טעינה ראשונית
   window.onload = () => {
-    renderLogin();
+    renderHome();
   };
 
-  // Expose functions globally
-  window.handleLogin = handleLogin;
-  window.logout = logout;
+  // חשוף פונקציות גלובליות
   window.viewCourse = viewCourse;
   window.goToCreateCourse = goToCreateCourse;
-  window.backToDashboard = backToDashboard;
+  window.goHome = goHome;
+  window.toggleDarkMode = toggleDarkMode;
 </script>
 </body>
 </html>
